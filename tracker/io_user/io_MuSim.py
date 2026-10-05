@@ -75,7 +75,7 @@ def load(filename, printn=2000, start_event=0, end_event=-1, *args, **kwargs):
     elif version == 3:
         data_keys = ["inactive", "1"]
     data = {key:[] for key in data_keys}
-    eventids = []
+    trackids = []
 
     # Read the file
     for entry in range(*entries_run):
@@ -84,7 +84,7 @@ def load(filename, printn=2000, start_event=0, end_event=-1, *args, **kwargs):
             data[key].append([])
 
         Tree.GetEntry(entry)
-        eventids.append(int(getattr(Tree, "hitevtid", entry)))
+        trackids.append(int(getattr(Tree, "trackid", entry)))
         hits = root_hits_extractor(Tree, entry, version)
 
         # Group the hits into layer groups
@@ -114,7 +114,7 @@ def load(filename, printn=2000, start_event=0, end_event=-1, *args, **kwargs):
     print("Finished loading file")
 
     # Make metadata
-    metadata = {"groups":{}, "eventids": eventids}
+    metadata = {"groups":{}, "trackids": trackids}
     if version == 1:
         metadata["groups"]["1"] = {"flip_index":None}
         metadata["groups"]["2"] = {"flip_index":[1,2]}
