@@ -24,6 +24,7 @@ def main():
                 prog='pytracker',
                 description='Reconstructing track and vertex without magnetic field.',)
     parser.add_argument('input_filename', type=str, help='Path: input filename')
+    parser.add_argument('-o', '--output_suffix', default="", type=str, help='Path: output filename. Default is to replace the reconstruction suffix of the input filename.')
     parser.add_argument('--io', default="io_MuSim", type=str, help='IO module to parse the input file. Default IO is for Mathusla simulation ROOT file ./io_user/io_MuSim.py. Provide the full path if the IO file is not under ./io_user/')
     parser.add_argument('--config', default="", type=str, help='Path: configuration file. Default configuration (config_defaut.py) will be used if no config file is provided.')
     parser.add_argument('--printn', default=100, type=int, help='Print every [printn] event')
@@ -42,7 +43,10 @@ def main():
     input_path = Path(args.input_filename).expanduser().resolve()
     if not input_path.name.endswith("_xyz.root"):
         parser.error("input filename must end with '_xyz.root'")
-    output_filename = str(input_path.with_name(input_path.name[:-len("_xyz.root")] + "_trks.root"))
+    if len(args.output_suffix) > 0:
+        output_filename = str(input_path.with_name(input_path.name[:-len("_xyz.root")] + args.output_suffix))
+    else:
+        output_filename = str(input_path.with_name(input_path.name[:-len("_xyz.root")] + "_trks.root"))
     if os.path.exists(output_filename) and not args.overwrite:
         print("Output file exists. Processing terminated. Use --overwrite option to replace it.")
         return
@@ -69,7 +73,7 @@ def main():
                                 start_event=config.parameters["start_event"], end_event=config.parameters["end_event"])
     
     # Make variables to hold the result
-    results = {"hits":[], "tracks":[], "vertices":[], "eventids": metadata.get("eventids", [])}
+    results = {"hits":[], "tracks":[], "vertices":[], "trackids": metadata.get("trackids", [])}
     groups = list(data.keys())
     entries = len(data[groups[0]])
 
