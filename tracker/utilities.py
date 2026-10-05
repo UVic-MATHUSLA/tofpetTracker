@@ -11,9 +11,7 @@ from tofpetHelper.root import tfile_writer
 def write_results(results, output_filename):
     write = tfile_writer("events", output_filename)
 
-    branches = {"trackid": "int",
-                "nhits": "int",
-                "hitx": "vector<float>",
+    branches = {"hitx": "vector<float>",
                 "hity": "vector<float>",
                 "hitz": "vector<float>",
                 "hitt": "vector<float>",
@@ -24,6 +22,12 @@ def write_results(results, output_filename):
                 "hitlay": "vector<int>",
                 "hitind": "vector<int>",
                 "hitdetid": "vector<int>",
+                "trackid": "int",
+                "trackchi2": "float",
+                "trackx": "vector<float>",
+                "tracky": "vector<float>",
+                "trackz": "vector<float>",
+                "trackt": "vector<float>",
                 "trackx0": "float",
                 "tracky0": "float",
                 "trackz0": "float",
@@ -32,29 +36,20 @@ def write_results(results, output_filename):
                 "trackAy": "float",
                 "trackAz": "float",
                 "trackAt": "float",
-                "trackchi2": "float",
-                "trackcov": "vector<float>",
-                "trackx": "vector<float>",
-                "tracky": "vector<float>",
-                "trackz": "vector<float>",
-                "trackt": "vector<float>"}
-
+                "trackcov": "vector<float>"}
 
     for name, branch_type in branches.items(): write.define_branch(name, branch_type)
 
-
-    eventids = results.get("eventids", range(len(results["hits"])))
-    for event, (hits, tracks) in enumerate(zip(results["hits"], results["tracks"])):
+    trkids = results.get("trackids", range(len(results["hits"])))
+    for trk, (hits, tracks) in enumerate(zip(results["hits"], results["tracks"])):
         # Write one row per accepted track. Events without tracks are omitted.
-        eventid = eventids[event]
+        trkid = trkids[trk]
         hit_ind = {hit.ind: hit for hit in hits}
         for track in tracks:
             trk_hits = [hit_ind[ind] for ind in track.hits if ind in hit_ind]
             filtered_x, filtered_y, filtered_z, filtered_t = zip(*track.hits_filtered) if track.hits_filtered else ([], [], [], [])
 
-            write.fill({"trackid": eventid,
-                        "nhits": len(trk_hits),
-                        "hitx": [hit.x for hit in trk_hits],
+            write.fill({"hitx": [hit.x for hit in trk_hits],
                         "hity": [hit.y for hit in trk_hits],
                         "hitz": [hit.z for hit in trk_hits],
                         "hitt": [hit.t for hit in trk_hits],
@@ -65,6 +60,7 @@ def write_results(results, output_filename):
                         "hitlay": [hit.layer for hit in trk_hits],
                         "hitind": [hit.ind for hit in trk_hits],
                         "hitdetid": [hit.det_id for hit in trk_hits],
+                        "trackid": trkid,
                         "trackchi2": track.chi2,
                         "trackx": list(filtered_x),
                         "tracky": list(filtered_y),
