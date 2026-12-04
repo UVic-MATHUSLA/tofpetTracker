@@ -13,5 +13,7 @@ from tofpetHelper.linear_fit import to_recon_root
 from tofpetHelper.root import get_info
 
 from tofpetHelper.visualization import plot_detector_geometry
-from tofpetHelper.visualization import plot_fits
+from tofpetHelper.visualization import plot_detector_geometry_with_fibres
+from tofpetHelper.visualization import plot_2d_fits
 from tofpetHelper.visualization import plot_3d_fits
+from tofpetHelper.visualization import animate_3d_track
